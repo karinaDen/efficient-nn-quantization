@@ -1,0 +1,56 @@
+[
+ {
+  "method": "FP16",
+  "ppl": 10.403,
+  "tokens_per_s": 26.4,
+  "peak_mem_gb": 4.64,
+  "weights_mem_gb": 3.09,
+  "disk_gb": 3.09,
+  "load_s": 29.7
+ },
+ {
+  "method": "bnb INT8",
+  "ppl": 10.477,
+  "tokens_per_s": 2.1,
+  "peak_mem_gb": 3.34,
+  "weights_mem_gb": 1.78,
+  "disk_gb": 1.78,
+  "load_s": 17.3
+ },
+ {
+  "method": "bnb NF4",
+  "ppl": 11.188,
+  "tokens_per_s": 10.1,
+  "peak_mem_gb": 2.77,
+  "weights_mem_gb": 1.21,
+  "disk_gb": 1.2,
+  "load_s": 12.0
+ },
+ {
+  "method": "bnb NF4 +double quant",
+  "ppl": 11.189,
+  "tokens_per_s": 9.9,
+  "peak_mem_gb": 2.71,
+  "weights_mem_gb": 1.15,
+  "disk_gb": 1.14,
+  "load_s": 5.2
+ },
+ {
+  "method": "GPTQ 4-bit g128",
+  "ppl": 11.136,
+  "tokens_per_s": 6.8,
+  "peak_mem_gb": 2.7,
+  "weights_mem_gb": 1.15,
+  "disk_gb": 1.15,
+  "load_s": 437.4
+ },
+ {
+  "method": "GPTQ 4-bit g32",
+  "ppl": 10.827,
+  "tokens_per_s": 8.9,
+  "peak_mem_gb": 2.78,
+  "weights_mem_gb": 1.23,
+  "disk_gb": 1.23,
+  "load_s": 314.8
+ }
+]
