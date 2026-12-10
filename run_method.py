@@ -2,6 +2,8 @@
 Запускается из ноутбука отдельным процессом: если CUDA упадёт, ноутбук останется живым.
 Печатает строку RESULT_JSON:{...} с метриками."""
 import argparse, gc, json, os, shutil, time
+# в Колабе 2 ядра CPU: GPTQModel по умолчанию берёт 1 CPU-воркера, а ему нужно минимум 2
+os.environ.setdefault("GPTQMODEL_CPU_WORKERS", "4")
 import torch
 from datasets import load_dataset
 from transformers import AutoTokenizer
