@@ -5,21 +5,37 @@ import argparse, gc, json, os, shutil, time
 import torch
 from datasets import load_dataset
 from transformers import AutoTokenizer
-from gptqmodel import BACKEND
-from gptqmodel import (GPTQModel, GPTQConfig, CalibrationConfig, GPTAQConfig, FOEMConfig,
-                       G2PTQConfig, JointQConfig, ADMMQConfig)
+import gptqmodel
+from gptqmodel import BACKEND, GPTQModel, GPTQConfig, GPTAQConfig, FOEMConfig
+print("версия gptqmodel:", getattr(gptqmodel, "__version__", "?"))
+try:  # новый API (7.14+)
+    from gptqmodel import CalibrationConfig
+    def do_quantize(m, calib):
+        m.quantize(CalibrationConfig(dataset=calib, batch_size=1))
+except ImportError:  # старый API (7.10)
+    def do_quantize(m, calib):
+        m.quantize(calib, batch_size=1)
+
+def _opt(name):
+    return getattr(gptqmodel, name, None)
 
 MODEL = "Qwen/Qwen2.5-1.5B"
 SEQ_LEN, GEN_PROMPT, GEN_NEW, GEN_RUNS, DEV = 1024, 128, 128, 3, "cuda"
+
+def _need(name):
+    c = _opt(name)
+    if c is None:
+        raise SystemExit(f"{name} нет в установленной версии gptqmodel ({getattr(gptqmodel, '__version__', '?')}), нужна 7.14.0")
+    return c
 
 CONFIGS = {
     "gptq":      lambda: GPTQConfig(bits=4, group_size=128),
     "gptaq":     lambda: GPTQConfig(bits=4, group_size=128, gptaq=GPTAQConfig(alpha=0.25)),
     "foem":      lambda: GPTQConfig(bits=4, group_size=128, foem=FOEMConfig(alpha=0.0, beta=0.2)),
     "foemgptaq": lambda: GPTQConfig(bits=4, group_size=128, foem=FOEMConfig(alpha=0.25, beta=0.2)),
-    "g2ptq":     lambda: GPTQConfig(bits=4, group_size=128, g2ptq=G2PTQConfig()),
-    "admmq":     lambda: ADMMQConfig(bits=4, group_size=128),
-    "jointq":    lambda: GPTQConfig(bits=4, group_size=128, jointq=JointQConfig()),
+    "g2ptq":     lambda: GPTQConfig(bits=4, group_size=128, g2ptq=_need("G2PTQConfig")()),
+    "admmq":     lambda: _need("ADMMQConfig")(bits=4, group_size=128),
+    "jointq":    lambda: GPTQConfig(bits=4, group_size=128, jointq=_need("JointQConfig")()),
 }
 
 ap = argparse.ArgumentParser()
@@ -40,7 +56,7 @@ if not os.path.exists(f"{path}/quant_time.json"):
     calib = [t for t in train["text"] if len(t) > 500][:128]
     t = time.time()
     m = GPTQModel.load(MODEL, CONFIGS[a.slug]())
-    m.quantize(CalibrationConfig(dataset=calib, batch_size=1))
+    do_quantize(m, calib)
     qs = time.time() - t
     m.save(path)
     json.dump({"quant_s": qs}, open(tfile, "w"))
