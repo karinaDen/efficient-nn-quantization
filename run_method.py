@@ -5,6 +5,7 @@ import argparse, gc, json, os, shutil, time
 import torch
 from datasets import load_dataset
 from transformers import AutoTokenizer
+from gptqmodel import BACKEND
 from gptqmodel import (GPTQModel, GPTQConfig, CalibrationConfig, GPTAQConfig, FOEMConfig,
                        G2PTQConfig, JointQConfig, ADMMQConfig)
 
@@ -47,7 +48,17 @@ if not os.path.exists(f"{path}/quant_time.json"):
 quant_s = json.load(open(tfile))["quant_s"]
 
 t = time.time()
-model = GPTQModel.load(path)
+# AUTO выбирает ядро Marlin, оно не собирается на T4/Colab: берём triton, запасной вариант torch
+model = None
+for be in (BACKEND.GPTQ_TRITON, BACKEND.GPTQ_TORCH):
+    try:
+        model = GPTQModel.load(path, backend=be)
+        print("ядро для инференса:", be)
+        break
+    except Exception as e:
+        print("ядро", be, "не подошло:", repr(e)[:200])
+if model is None:
+    raise SystemExit("не удалось загрузить модель ни с одним ядром")
 load_s = time.time() - t
 disk = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(path) for f in fs) / 1e9
 torch.cuda.reset_peak_memory_stats()
