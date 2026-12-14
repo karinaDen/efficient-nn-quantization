@@ -4,6 +4,7 @@
 import argparse, gc, json, os, shutil, time
 # в Колабе 2 ядра CPU: GPTQModel по умолчанию берёт 1 CPU-воркера, а ему нужно минимум 2
 os.environ.setdefault("GPTQMODEL_CPU_WORKERS", "4")
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")  # в Kaggle две T4: меряем на одной, как в Colab
 import torch
 from datasets import load_dataset
 from transformers import AutoTokenizer
