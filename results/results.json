@@ -52,5 +52,45 @@
   "weights_mem_gb": 1.23,
   "disk_gb": 1.23,
   "load_s": 314.8
+ },
+ {
+  "method": "GPTQ g128 (native)",
+  "ppl": 11.19,
+  "tokens_per_s": 10.8,
+  "peak_mem_gb": 2.74,
+  "weights_mem_gb": 1.16,
+  "disk_gb": 1.16,
+  "load_s": 9.8,
+  "quant_min": 5.1
+ },
+ {
+  "method": "GPTAQ g128",
+  "ppl": 12.387,
+  "tokens_per_s": 12.5,
+  "peak_mem_gb": 2.74,
+  "weights_mem_gb": 1.16,
+  "disk_gb": 1.16,
+  "load_s": 9.9,
+  "quant_min": 11.6
+ },
+ {
+  "method": "FOEM g128",
+  "ppl": 12.557,
+  "tokens_per_s": 12.1,
+  "peak_mem_gb": 2.74,
+  "weights_mem_gb": 1.16,
+  "disk_gb": 1.16,
+  "load_s": 9.6,
+  "quant_min": 9.6
+ },
+ {
+  "method": "FOEM+GPTAQ g128",
+  "ppl": 12.12,
+  "tokens_per_s": 12.2,
+  "peak_mem_gb": 2.74,
+  "weights_mem_gb": 1.16,
+  "disk_gb": 1.16,
+  "load_s": 6.4,
+  "quant_min": 12.3
  }
 ]
