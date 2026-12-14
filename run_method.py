@@ -71,7 +71,8 @@ t = time.time()
 model = None
 for be in (BACKEND.GPTQ_TRITON, BACKEND.GPTQ_TORCH):
     try:
-        model = GPTQModel.load(path, backend=be)
+        # T4 не умеет bfloat16 (compute capability 7.5), поэтому инференс строго в float16
+        model = GPTQModel.load(path, backend=be, dtype=torch.float16)
         print("ядро для инференса:", be)
         break
     except Exception as e:
